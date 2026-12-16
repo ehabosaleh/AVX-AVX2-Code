@@ -17,8 +17,21 @@ clean:
 	@$(MAKE) -C Initialization_Intrinsics/src clean
 	@$(MAKE) -C Arithmetic_Intrinsics/src clean
 	@$(MAKE) -C Permuting_and_Shuffling/src clean
+	@$(MAKE) -C AVX512_Intrinsics/src clean
 
 run:
 	@$(MAKE) -C Initialization_Intrinsics/src runall
 	@$(MAKE) -C Arithmetic_Intrinsics/src runall
 	@$(MAKE) -C Permuting_and_Shuffling/src runall
+
+# AVX-512 is kept out of `all` and `run` because many CPUs do not support it.
+# Add SIMDE=/absolute/path/to/simde to emulate it.
+.PHONY: avx512 run-avx512 check-avx512
+avx512:
+	@$(MAKE) -C AVX512_Intrinsics/src all
+
+run-avx512:
+	@$(MAKE) -C AVX512_Intrinsics/src runall
+
+check-avx512:
+	@$(MAKE) -C AVX512_Intrinsics/src check
