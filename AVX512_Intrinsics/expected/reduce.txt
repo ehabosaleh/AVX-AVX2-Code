@@ -1,0 +1,6 @@
+reduce_add_ps:    136
+reduce_add_pd:    36
+reduce_add_epi32: 52
+reduce_add_epi64: 36
+reduce_max_epi32: 12
+reduce_min_epi32: -9
