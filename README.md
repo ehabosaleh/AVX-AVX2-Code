@@ -1,8 +1,8 @@
-# AVX / AVX2 Intrinsics Example Code
+# AVX / AVX2 / AVX-512 Intrinsics Example Code
 
 <!-- TOC -->
 
-- [AVX / AVX2 Intrinsics Example Code](#avx--avx2-intrinsics-example-code)
+- [AVX / AVX2 / AVX-512 Intrinsics Example Code](#avx--avx2--avx-512-intrinsics-example-code)
     - [Quick Start](#quick-start)
         - [Compile](#compile)
         - [Run](#run)
@@ -16,6 +16,11 @@
         - [Fused Multiply and Add (FMA)](#fused-multiply-and-add-fma)
     - [Permuting and Shuffling](#permuting-and-shuffling)
         - [Permuting](#permuting)
+    - [AVX-512](#avx-512)
+        - [AVX-512 Initialization](#avx-512-initialization)
+        - [AVX-512 Arithmetic](#avx-512-arithmetic)
+        - [AVX-512 Comparing and Blending](#avx-512-comparing-and-blending)
+        - [AVX-512 Permuting, Shuffling and Compressing](#avx-512-permuting-shuffling-and-compressing)
     - [Copyright](#copyright)
 
 <!-- /TOC -->
@@ -277,6 +282,190 @@ Then you would find out all the output files are gone away!
 - [shufflelo](Permuting_and_Shuffling/src/shufflelo.c)
     > - [_mm256_shufflelo_epi16](Permuting_and_Shuffling/src/shufflelo.c#L14)   `AVX2`
 
+
+## AVX-512
+
+These examples need a CPU with AVX-512 F, BW and DQ, and GCC 9+ or Clang. They are not part of `make` and `make run`, and have their own commands:
+
+```bash
+$ make avx512         # compile
+$ make run-avx512     # compile & run
+$ make check-avx512   # compile, run & compare with the expected output
+```
+
+If your CPU does not support AVX-512 (Apple Silicon, for example), you can emulate it with [SIMDe](https://github.com/simd-everywhere/simde), using an absolute path:
+
+```bash
+$ git clone https://github.com/simd-everywhere/simde.git /path/to/simde
+$ make run-avx512 SIMDE=/path/to/simde
+```
+
+Intrinsics need AVX512F unless marked otherwise.
+
+### AVX-512 Initialization
+
+- [setzero](AVX512_Intrinsics/src/setzero.c)
+    > - [_mm512_setzero_ps](AVX512_Intrinsics/src/setzero.c#L13)
+    > - [_mm512_setzero_pd](AVX512_Intrinsics/src/setzero.c#L16)
+    > - [_mm512_setzero_si512](AVX512_Intrinsics/src/setzero.c#L19)
+
+- [set1](AVX512_Intrinsics/src/set1.c)
+    > - [_mm512_set1_ps](AVX512_Intrinsics/src/set1.c#L13)
+    > - [_mm512_set1_pd](AVX512_Intrinsics/src/set1.c#L16)
+    > - [_mm512_set1_epi8](AVX512_Intrinsics/src/set1.c#L19)
+    > - [_mm512_set1_epi16](AVX512_Intrinsics/src/set1.c#L20)
+    > - [_mm512_set1_epi32](AVX512_Intrinsics/src/set1.c#L21)
+    > - [_mm512_set1_epi64](AVX512_Intrinsics/src/set1.c#L22)
+
+- [set](AVX512_Intrinsics/src/set.c)
+    > - [_mm512_set_ps](AVX512_Intrinsics/src/set.c#L13)
+    > - [_mm512_setr_ps](AVX512_Intrinsics/src/set.c#L14)
+    > - [_mm512_set_pd](AVX512_Intrinsics/src/set.c#L17)
+    > - [_mm512_setr_pd](AVX512_Intrinsics/src/set.c#L18)
+    > - [_mm512_set_epi32](AVX512_Intrinsics/src/set.c#L21)
+    > - [_mm512_setr_epi32](AVX512_Intrinsics/src/set.c#L22)
+    > - [_mm512_set_epi64](AVX512_Intrinsics/src/set.c#L25)
+    > - [_mm512_setr_epi64](AVX512_Intrinsics/src/set.c#L26)
+
+- [load](AVX512_Intrinsics/src/load.c)
+    > - [_mm512_load_ps](AVX512_Intrinsics/src/load.c#L24)
+    > - [_mm512_load_pd](AVX512_Intrinsics/src/load.c#L25)
+    > - [_mm512_load_si512](AVX512_Intrinsics/src/load.c#L26)
+    > - [_mm512_loadu_ps](AVX512_Intrinsics/src/load.c#L29)
+    > - [_mm512_loadu_pd](AVX512_Intrinsics/src/load.c#L30)
+    > - [_mm512_loadu_si512](AVX512_Intrinsics/src/load.c#L31)
+
+- [maskload](AVX512_Intrinsics/src/maskload.c)
+    > - [_mm512_maskz_loadu_ps](AVX512_Intrinsics/src/maskload.c#L21)
+    > - [_mm512_maskz_loadu_pd](AVX512_Intrinsics/src/maskload.c#L22)
+    > - [_mm512_maskz_loadu_epi32](AVX512_Intrinsics/src/maskload.c#L23)
+    > - [_mm512_mask_loadu_ps](AVX512_Intrinsics/src/maskload.c#L26)
+    > - [_mm512_mask_storeu_ps](AVX512_Intrinsics/src/maskload.c#L29)
+
+### AVX-512 Arithmetic
+
+- [add](AVX512_Intrinsics/src/add.c)
+    > - [_mm512_add_ps](AVX512_Intrinsics/src/add.c#L18)
+    > - [_mm512_add_pd](AVX512_Intrinsics/src/add.c#L19)
+    > - [_mm512_add_epi8](AVX512_Intrinsics/src/add.c#L22)      `AVX512BW`
+    > - [_mm512_add_epi16](AVX512_Intrinsics/src/add.c#L23)      `AVX512BW`
+    > - [_mm512_add_epi32](AVX512_Intrinsics/src/add.c#L28)
+    > - [_mm512_add_epi64](AVX512_Intrinsics/src/add.c#L29)
+    > - [_mm512_mask_add_ps](AVX512_Intrinsics/src/add.c#L34)
+    > - [_mm512_maskz_add_ps](AVX512_Intrinsics/src/add.c#L35)
+
+- [sub](AVX512_Intrinsics/src/sub.c)
+    > - [_mm512_sub_ps](AVX512_Intrinsics/src/sub.c#L18)
+    > - [_mm512_sub_pd](AVX512_Intrinsics/src/sub.c#L19)
+    > - [_mm512_sub_epi8](AVX512_Intrinsics/src/sub.c#L22)      `AVX512BW`
+    > - [_mm512_sub_epi16](AVX512_Intrinsics/src/sub.c#L23)      `AVX512BW`
+    > - [_mm512_sub_epi32](AVX512_Intrinsics/src/sub.c#L28)
+    > - [_mm512_sub_epi64](AVX512_Intrinsics/src/sub.c#L29)
+    > - [_mm512_mask_sub_ps](AVX512_Intrinsics/src/sub.c#L34)
+    > - [_mm512_maskz_sub_ps](AVX512_Intrinsics/src/sub.c#L35)
+
+- [adds](AVX512_Intrinsics/src/adds.c)
+    > - [_mm512_adds_epi8](AVX512_Intrinsics/src/adds.c#L13)      `AVX512BW`
+    > - [_mm512_adds_epi16](AVX512_Intrinsics/src/adds.c#L14)      `AVX512BW`
+    > - [_mm512_adds_epu8](AVX512_Intrinsics/src/adds.c#L17)      `AVX512BW`
+    > - [_mm512_adds_epu16](AVX512_Intrinsics/src/adds.c#L18)      `AVX512BW`
+
+- [subs](AVX512_Intrinsics/src/subs.c)
+    > - [_mm512_subs_epi8](AVX512_Intrinsics/src/subs.c#L13)      `AVX512BW`
+    > - [_mm512_subs_epi16](AVX512_Intrinsics/src/subs.c#L14)      `AVX512BW`
+    > - [_mm512_subs_epu8](AVX512_Intrinsics/src/subs.c#L17)      `AVX512BW`
+    > - [_mm512_subs_epu16](AVX512_Intrinsics/src/subs.c#L18)      `AVX512BW`
+
+- [mul](AVX512_Intrinsics/src/mul.c)
+    > - [_mm512_mul_ps](AVX512_Intrinsics/src/mul.c#L13)
+    > - [_mm512_mul_pd](AVX512_Intrinsics/src/mul.c#L14)
+    > - [_mm512_mul_epi32](AVX512_Intrinsics/src/mul.c#L18)
+    > - [_mm512_mul_epu32](AVX512_Intrinsics/src/mul.c#L21)
+
+- [mullo](AVX512_Intrinsics/src/mullo.c)
+    > - [_mm512_mullo_epi16](AVX512_Intrinsics/src/mullo.c#L13)      `AVX512BW`
+    > - [_mm512_mullo_epi32](AVX512_Intrinsics/src/mullo.c#L16)
+    > - [_mm512_mullo_epi64](AVX512_Intrinsics/src/mullo.c#L19)      `AVX512DQ`
+
+- [mulhi](AVX512_Intrinsics/src/mulhi.c)
+    > - [_mm512_mulhi_epi16](AVX512_Intrinsics/src/mulhi.c#L16)      `AVX512BW`
+    > - [_mm512_mulhrs_epi16](AVX512_Intrinsics/src/mulhi.c#L19)      `AVX512BW`
+
+- [div](AVX512_Intrinsics/src/div.c)
+    > - [_mm512_div_ps](AVX512_Intrinsics/src/div.c#L16)
+    > - [_mm512_div_pd](AVX512_Intrinsics/src/div.c#L17)
+    > - [_mm512_maskz_div_ps](AVX512_Intrinsics/src/div.c#L21)
+
+- [fmadd](AVX512_Intrinsics/src/fmadd.c)
+    > - [_mm512_fmadd_ps](AVX512_Intrinsics/src/fmadd.c#L20)
+    > - [_mm512_fmadd_pd](AVX512_Intrinsics/src/fmadd.c#L21)
+    > - [_mm512_fmsub_ps](AVX512_Intrinsics/src/fmadd.c#L24)
+    > - [_mm512_fmsub_pd](AVX512_Intrinsics/src/fmadd.c#L25)
+    > - [_mm512_fnmadd_ps](AVX512_Intrinsics/src/fmadd.c#L28)
+    > - [_mm512_fnmadd_pd](AVX512_Intrinsics/src/fmadd.c#L29)
+    > - [_mm512_fnmsub_ps](AVX512_Intrinsics/src/fmadd.c#L32)
+    > - [_mm512_fnmsub_pd](AVX512_Intrinsics/src/fmadd.c#L33)
+    > - [_mm512_fmaddsub_ps](AVX512_Intrinsics/src/fmadd.c#L36)
+    > - [_mm512_fmaddsub_pd](AVX512_Intrinsics/src/fmadd.c#L37)
+    > - [_mm512_mask_fmadd_ps](AVX512_Intrinsics/src/fmadd.c#L40)
+
+- [reduce](AVX512_Intrinsics/src/reduce.c)
+    > - [_mm512_reduce_add_ps](AVX512_Intrinsics/src/reduce.c#L17)
+    > - [_mm512_reduce_add_pd](AVX512_Intrinsics/src/reduce.c#L18)
+    > - [_mm512_reduce_add_epi32](AVX512_Intrinsics/src/reduce.c#L19)
+    > - [_mm512_reduce_add_epi64](AVX512_Intrinsics/src/reduce.c#L20)
+    > - [_mm512_reduce_max_epi32](AVX512_Intrinsics/src/reduce.c#L23)
+    > - [_mm512_reduce_min_epi32](AVX512_Intrinsics/src/reduce.c#L24)
+
+### AVX-512 Comparing and Blending
+
+- [cmp](AVX512_Intrinsics/src/cmp.c)
+    > - [_mm512_cmp_ps_mask](AVX512_Intrinsics/src/cmp.c#L14)
+    > - [_mm512_cmp_pd_mask](AVX512_Intrinsics/src/cmp.c#L15)
+    > - [_mm512_cmpeq_epi32_mask](AVX512_Intrinsics/src/cmp.c#L19)
+    > - [_mm512_cmpgt_epi32_mask](AVX512_Intrinsics/src/cmp.c#L20)
+    > - [_mm512_cmpgt_epi8_mask](AVX512_Intrinsics/src/cmp.c#L23)      `AVX512BW`
+
+- [blend](AVX512_Intrinsics/src/blend.c)
+    > - [_mm512_mask_blend_ps](AVX512_Intrinsics/src/blend.c#L13)
+    > - [_mm512_mask_blend_pd](AVX512_Intrinsics/src/blend.c#L16)
+    > - [_mm512_mask_blend_epi32](AVX512_Intrinsics/src/blend.c#L21)
+
+### AVX-512 Permuting, Shuffling and Compressing
+
+- [permutex](AVX512_Intrinsics/src/permutex.c)
+    > - [_mm512_permutex_epi64](AVX512_Intrinsics/src/permutex.c#L13)
+
+- [permutexvar](AVX512_Intrinsics/src/permutexvar.c)
+    > - [_mm512_permutexvar_ps](AVX512_Intrinsics/src/permutexvar.c#L17)
+    > - [_mm512_permutexvar_epi32](AVX512_Intrinsics/src/permutexvar.c#L18)
+    > - [_mm512_permutexvar_pd](AVX512_Intrinsics/src/permutexvar.c#L21)
+    > - [_mm512_permutexvar_epi64](AVX512_Intrinsics/src/permutexvar.c#L22)
+
+- [permutex2var](AVX512_Intrinsics/src/permutex2var.c)
+    > - [_mm512_permutex2var_ps](AVX512_Intrinsics/src/permutex2var.c#L15)
+    > - [_mm512_permutex2var_epi32](AVX512_Intrinsics/src/permutex2var.c#L16)
+    > - [_mm512_permutex2var_pd](AVX512_Intrinsics/src/permutex2var.c#L20)
+    > - [_mm512_permutex2var_epi64](AVX512_Intrinsics/src/permutex2var.c#L21)
+
+- [shuffle](AVX512_Intrinsics/src/shuffle.c)
+    > - [_mm512_shuffle_ps](AVX512_Intrinsics/src/shuffle.c#L13)
+    > - [_mm512_shuffle_pd](AVX512_Intrinsics/src/shuffle.c#L17)
+    > - [_mm512_shuffle_epi32](AVX512_Intrinsics/src/shuffle.c#L21)
+    > - [_mm512_shuffle_epi8](AVX512_Intrinsics/src/shuffle.c#L29)      `AVX512BW`
+    > - [_mm512_shufflelo_epi16](AVX512_Intrinsics/src/shuffle.c#L33)      `AVX512BW`
+    > - [_mm512_shufflehi_epi16](AVX512_Intrinsics/src/shuffle.c#L34)      `AVX512BW`
+
+- [shuffle128](AVX512_Intrinsics/src/shuffle128.c)
+    > - [_mm512_shuffle_f32x4](AVX512_Intrinsics/src/shuffle128.c#L17)
+    > - [_mm512_shuffle_i32x4](AVX512_Intrinsics/src/shuffle128.c#L18)
+    > - [_mm512_shuffle_f64x2](AVX512_Intrinsics/src/shuffle128.c#L21)
+    > - [_mm512_shuffle_i64x2](AVX512_Intrinsics/src/shuffle128.c#L22)
+
+- [compress](AVX512_Intrinsics/src/compress.c)
+    > - [_mm512_maskz_compress_epi32](AVX512_Intrinsics/src/compress.c#L17)
+    > - [_mm512_maskz_expand_epi32](AVX512_Intrinsics/src/compress.c#L20)
+    > - [_mm512_maskz_expand_ps](AVX512_Intrinsics/src/compress.c#L21)
 
 ## Copyright
 
